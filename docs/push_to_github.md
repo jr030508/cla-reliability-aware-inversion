@@ -1,3 +1,5 @@
+> V1.0.0 历史打包说明。当前七成员与掩码复算步骤见 [revision/README.md](../revision/README.md)。
+
 # 推送到 GitHub 的操作步骤
 
 本地仓库已经初始化并提交完成（commit `a9eb173`，约 814 KB）。剩下只需三步。
@@ -25,7 +27,7 @@ https://github.com/<你的用户名>/cla-reliability-aware-inversion.git
 在 Git Bash 里执行（把 `<你的用户名>` 换成实际用户名）：
 
 ```bash
-cd "/c/Users/12130/Desktop/CLA小论文撰写/拒稿重投/github_repo"
+cd "/path/to/github_repo"
 
 git remote add origin https://github.com/<你的用户名>/cla-reliability-aware-inversion.git
 git branch -M main
@@ -98,9 +100,9 @@ python3 analysis/pack_release_weights.py           # 再按场景打包
 ```bash
 gh auth login
 gh release create v1.0.0 \
-  "/c/Users/12130/Desktop/CLA小论文撰写/拒稿重投/github_release/scenario_1_weights.tar" \
-  "/c/Users/12130/Desktop/CLA小论文撰写/拒稿重投/github_release/scenario_2_weights.tar" \
-  "/c/Users/12130/Desktop/CLA小论文撰写/拒稿重投/github_release/scenario_3_weights.tar" \
+  "/path/to/github_release/scenario_1_weights.tar" \
+  "/path/to/github_release/scenario_2_weights.tar" \
+  "/path/to/github_release/scenario_3_weights.tar" \
   --repo <你的用户名>/cla-reliability-aware-inversion \
   --title "Model checkpoints for the JER submission" \
   --notes "36 best_model.h5 checkpoints (4 models x 3 seeds x 3 scenarios); see data/checkpoint_manifest.csv for per-file checksums."
@@ -124,32 +126,9 @@ split -b 95m best_model.h5 best_model.h5.part-
    把两处 "to be inserted at proof stage" 换成实际 URL 与 DOI 即可；
    GitHub 仓库 URL 直接用第 2 步的 `https://github.com/<用户名>/cla-reliability-aware-inversion`。
 
-### 气象场：三个场景共用一份（已解决，已归档）
+### 气象与网格
 
-之前的疑问（场景 2 / 3 的气象场不在本机）已经澄清：**三个场景的扩散数据由同一份 CALMET 输出
-生成**。三个 INP 里的 METDAT 指向 E 盘三个不同目录，但那份气象文件本身是同一份。
-
-| 项目 | 值 |
-|---|---|
-| 归档文件 | `data/calpuff_inputs/CALMET01_shared.DAT`（2.4 MB） |
-| 来源 | `CAL\GBHG气象、地形\` 根目录下标注"三个场景的扩散数据都是用这个气象文件生成的"那份 |
-| 气象场网格 | 20×20，0.5 km，原点 341.580 / 6174.610，UTM 33，NZ=3 |
-| 时段 | 1978-10-19，IBHR=0 → IEHR=**23**（0–23 时，20 min 步长） |
-| 覆盖情况 | 论文模拟 12–16 时，完整落在气象场时段内，无需外推或复用最后一小时 |
-
-三个场景的 CALPUFF 受体网格不同（s1 为 20×20 原点 341.58；s2/s3 为 25×25 原点 339.08），
-由各自的 `CALPUFF-sX.INP` 定义，CALPUFF 在共享气象场上插值取值——这正是当时的实际配置。
-
-同时归档的还有：`CALMET_shared.INP`（从 DAT 内嵌控制文件块逐条记录提取，与实际生成该气象场
-时使用的一致）、`CALMET_shared.LST`、`surf.dat`、`up2.dat`、`geo.dat`、`lu.dat`、
-`ctgproc.inp`、`GBHG_terrain.tif`。
-
-未归档：CTG 原始地形栅格 `euogel20.tif`（169 MB，过大），详见 `docs/meteorology_inputs.md`。
-
-注意：`CALPUFF模拟福岛核事故` 那套是**另一个项目**（日本 UTM 54、160 km 域、CS-137），
-与本论文无关，不要混进归档。
-
----
+三个场景共用气象观测及参数。S1 为 20 × 20，S2、S3 为 25 × 25。气象场准备及归档范围见 [meteorology_inputs.md](meteorology_inputs.md)。
 
 ## 推送前建议再检查一遍
 

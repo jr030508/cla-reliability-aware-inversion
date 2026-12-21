@@ -1,0 +1,6 @@
+/runs/
+/models/
+/results/
+/figures/
+/*.zip
+!CALMET_S23_template.INP

@@ -1,10 +1,17 @@
 # Meteorological and terrain inputs (GBHG / Copenhagen 1978-10-19)
 
-## The key fact: one meteorological field for all three scenarios
+## One meteorological event, two grids
 
-All three CALPUFF scenarios share a **single** CALMET output file:
-`data/calpuff_inputs/CALMET01_shared.DAT`. It is the file that actually generated the three
-`data s1/s2/s3.csv` datasets.
+The authors used the same meteorological observations, physical settings and vertical grid across scenarios. The horizontal grid dimensions and west boundary change. Coordinates are UTM 33N in km. There are 136 receptors in each scenario.
+
+| Scenario | NX × NY | Spacing | Southwest corner | Northeast grid boundary |
+|---|---|---|---|---|
+| S1 | 20 × 20 | 0.5 | 341.58, 6174.61 | 351.58, 6184.61 |
+| S2 and S3 | 25 × 25 | 0.5 | 339.08, 6174.61 | 351.58, 6187.11 |
+
+The S2/S3 grid adds five columns to the west and five rows to the north. All specified source positions fall within the respective horizontal grid. A comparison with the S1 west boundary therefore measures a spatial subgroup difference only.
+
+## Archived S1 field
 
 | Property | Value |
 |---|---|
@@ -17,21 +24,7 @@ All three CALPUFF scenarios share a **single** CALMET output file:
 | Output step | NSECDT = 1200 s (20-min fields) |
 | Version | CALMET 6.334, level 110421 |
 
-Because the CALPUFF simulations reported in the paper run from **12:00 to 16:00**, this field
-(0–23 h) covers them completely. An earlier archived copy of the same domain only extended to
-14 h and was therefore **not** the one used; it has been replaced by this file.
-
-The three CALPUFF control files then sample that field on different receptor grids:
-
-| Scenario | CALPUFF grid | Origin (km) | Receptors |
-|---|---|---|---|
-| 1 | 20 × 20 | 341.58 / 6174.61 | 136 |
-| 2 | 25 × 25 | 339.08 / 6174.61 | 136 |
-| 3 | 25 × 25 | 339.08 / 6174.61 | 136 |
-
-The 25 × 25 grids of Scenarios 2–3 extend further west (and slightly further north) than the
-meteorological domain, so CALPUFF interpolates within the shared field; this is the configuration
-used for the reported runs and is reproduced faithfully by the archived `.INP` files.
+The time window 12:00–16:00 falls within the archived record.
 
 ## File inventory
 
@@ -39,26 +32,22 @@ used for the reported runs and is reproduced faithfully by the archived `.INP` f
 |---|---|
 | `CALMET_shared.INP` | CALMET control file, extracted verbatim from the "embedded control file" block of `CALMET01_shared.DAT` (1 113 records). It is the control file that produced the archived field. |
 | `CALMET01_shared.DAT` | the CALMET wind/turbulence field itself (binary) |
-| `CALMET_shared.LST` | CALMET listing; independent record of every parameter used |
+| `CALMET_shared.LST` | CALMET listing; listing for the 20 × 20 run |
 | `surf.dat`, `up2.dat` | surface and upper-air station data (1978-10-19) |
 | `geo.dat`, `lu.dat` | CTG-processed geophysical (terrain/elevation) and land-use fields |
 | `ctgproc.inp` | CTGPROC control file used to build `geo.dat` / `lu.dat` |
 | `GBHG_terrain.tif` | terrain raster for the GBHG area (open with Surfer or any GIS) |
-| `CALPUFF-s1/s2/s3.INP` | the three CALPUFF control files of the manuscript |
+| `CALPUFF-s1/s2/s3.INP` | scenario templates, including the grid and receptor settings |
 
-## Reproducing the three datasets
+## Replaying archived simulations
 
-1. Build the geophysical fields (if not using the archived outputs):
-   `CTGCOMP` → `CTGPROC ctgproc.inp` → `geo.dat`, `lu.dat`
-2. Run CALMET with `CALMET_shared.INP` plus `surf.dat`, `up2.dat`, `geo.dat`, `lu.dat`
-   → `CALMET01.DAT` (should match `CALMET01_shared.DAT`)
-3. Run CALPUFF three times, each with `CALPUFF-s1.INP` / `-s2.INP` / `-s3.INP` and the shared
-   meteorological field, then CALPOST for the receptor time series
-   → `data s1.csv`, `data s2.csv`, `data s3.csv`
-4. Continue with `code/data_pipeline.py` and the training runs described in the main README.
+The three compressed tables under data/simulated already contain the receptor time series. Use the archived configuration IDs to preserve the original draws. The generation seed was not fixed. Seed 42 controls dataset splitting. The S3 split indices and targets are in the V1.1.0 replay archive. Neither a new CALMET run nor a new random sample is required for statistical replay.
 
-## Not archived
+## Preparing an independent forward run
 
-`euogel20.tif` (169 MB) is the large-scale European terrain/land-cover raster that feeds CTGCOMP.
-It is not part of this repository because of its size; it is produced by the standard CTG
-terrain-processing chain and is not required once `geo.dat` / `lu.dat` are available.
+1. Use the S1 control file for S1. For S2/S3 start with [CALMET_S23_template.INP](../revision/CALMET_S23_template.INP). This is a derived control template for the authors' settings. It retains the same time step, station coordinates and meteorological options. The archived listing text after the final control group was excluded.
+2. Configure local file paths. Use surf.dat and up2.dat for the same event. The archived geo.dat header describes 20 × 20 cells. Generate or supply geophysical fields on the 25 × 25 domain, including terrain and land-use coverage of the added cells, before running CALMET for S2/S3. Changing a binary header or extending it by zeros does not generate those fields.
+3. Run CALMET separately for each domain. Inspect the output header, grid, vertical layers and time coverage. Point each CALPUFF template at its matching output. Resolve the old machine-specific paths. Use S1 rates and S2 geometry with the same configuration ID for S3. Retain the archived receptor order and extract twelve 20-minute intervals for each configuration.
+4. Compare the regenerated receptor time series with the archived values by configuration, time and receptor. Archive the resolved controls, geophysical inputs, field checksums and model logs.
+
+The 25 × 25 historical binary and run logs were not retained. The templates document the design. The original 25 × 25 geophysical input and identical historical numerical output have not been independently verified. The larger regional CTG source raster is not included.

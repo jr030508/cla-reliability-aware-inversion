@@ -3,15 +3,11 @@
 Reproducibility package for the manuscript *"Reliability-aware source-term inversion for nuclear accidents under degraded atmospheric radiation monitoring"*
 (submitted to *Journal of Environmental Radioactivity*).
 
-The study couples a CNN–LSTM–Attention (CLA) estimator with split-conformal calibration and a hybrid
-learned + protocol gating stage, and audits its behaviour when the monitoring network degrades
-(station loss, temporal truncation, multiplicative bias, limit-of-detection censoring).
+The [revision package](revision/README.md) documents the **S3 seven-member ensemble**, predictive intervals, risk screening and the **availability-mask residual adapter**. Download the corresponding archives from [V1.1.0](https://github.com/jr030508/cla-reliability-aware-inversion/releases/tag/V1.1.0). The source tables in §3.4–3.5 use the seven-member run. The three-member comparisons in the original audit are historical controls.
 
-This repository contains the **code**, the **audit scripts**, the **source data behind every figure and
-every number quoted in the paper**, the **complete CALPUFF simulated datasets** for all three
-scenarios (`data/simulated/`, gzip-compressed), and the **36 trained model checkpoints**
-(attached to the repository Releases; see [Data availability](#data-availability)).
-Nothing is hosted outside GitHub.
+The three scenarios use the same Copenhagen meteorological observations and settings, with different horizontal grids. The [grid specification](docs/meteorology_inputs.md) distinguishes replay of archived simulations from generating new fields.
+
+The original scripts, three compressed simulated datasets and [V1.0.0 base checkpoints](https://github.com/jr030508/cla-reliability-aware-inversion/releases/tag/V1.0.0) remain available.
 
 ---
 
@@ -62,7 +58,9 @@ Nothing is hosted outside GitHub.
 
 ---
 
-## Reproducing every reported number
+## Reproducing the initial submission (V1.0.0)
+
+The historical task-decomposition script pools seed-level predictions. For the revised paired comparison the unit is one test configuration after componentwise median aggregation (4,000 pairs per task).
 
 | Result in the manuscript | Source file | Generating script |
 |---|---|---|
@@ -99,7 +97,7 @@ relocate the prediction tables.
 
 ---
 
-## Key audit results
+## Initial audit results (historical three-member analysis)
 
 **1. Conditional-coverage subgroups are recoverable from model outputs.**
 Holding the numerical group boundaries fixed and assigning the same 4 000 test samples by *predicted*
@@ -137,17 +135,15 @@ The two audit figures above are rendered in `figures/` (`Fig_gate_audit` and
 |---|---|
 | Code, figure source data, audits, receptor coordinates | this repository |
 | CALPUFF input files for the three scenarios (`data/calpuff_inputs/CALPUFF-s1/s2/s3.INP`) | this repository |
-| CALMET control file, the 1978-10-19 meteorological field shared by **all three scenarios** (`CALMET_shared.INP`, `CALMET01_shared.DAT`, `CALMET_shared.LST`), plus `surf.dat`, `up2.dat`, `geo.dat`, `lu.dat`, `ctgproc.inp`, `GBHG_terrain.tif` | this repository |
+| CALMET control file, the S1 field for the common 1978-10-19 event (`CALMET_shared.INP`, `CALMET01_shared.DAT`, `CALMET_shared.LST`), plus `surf.dat`, `up2.dat`, `geo.dat`, `lu.dat`, `ctgproc.inp`, `GBHG_terrain.tif` | this repository |
 | Full CALPUFF simulated datasets, ~900 MB uncompressed (`data/simulated/data_s1/s2/s3.csv.gz`, ~20 MB each) | this repository, gzip-compressed |
 | Trained model checkpoints, 36 in total (`best_model.h5`, 4 models × 3 seeds × 3 scenarios, ~1.0 GB) | this repository, **Releases** (see [Trained model checkpoints](#trained-model-checkpoints)) |
-| CALMET fields for the Scenario 2 / 3 domains | not needed: all three scenarios share `CALMET01_shared.DAT`; the 25 × 25 receptor grids are defined in the archived `CALPUFF-s2/s3.INP` |
-
-Everything needed to reproduce the manuscript — code, simulated datasets, checkpoints and
-figure source data — is available on GitHub; no external archive is required.
+| S2 / S3 grids | 25 × 25 cells at 0.5 km. See [domain preparation](docs/meteorology_inputs.md) for the input template and required geophysical data. |
+| S3 revision | [V1.1.0](https://github.com/jr030508/cla-reliability-aware-inversion/releases/tag/V1.1.0) and [verification instructions](revision/README.md) |
 
 ### Trained model checkpoints
 
-The 36 checkpoints that produced every reported number are bundled per scenario and attached
+The 36 original base checkpoints are bundled per scenario and attached
 to the repository **Releases** (single-file limit 2 GB there, versus the 100 MB per-file limit
 inside a git repository):
 
@@ -193,22 +189,9 @@ gzip -dk data_s3.csv.gz   # -> data s3.csv
 (gzip -d decompresses; add -k to keep the .gz files. On Windows, 7-Zip or `gzip` from Git Bash both work.)
 Checksums (MD5) are provided in `data/simulated/md5sums.txt` for integrity verification.
 
-All three scenarios share one meteorological field: `data/calpuff_inputs/CALMET01_shared.DAT`, a
-20 × 20 grid at 0.5 km spacing with origin (341.58, 6174.61) km in UTM zone 33, three vertical
-layers, covering 00:00–23:00 on 1978-10-19 with a 1200 s step. The three CALPUFF runs then sample
-it on different grids — Scenario 1 on a 20 × 20 grid at origin (341.58, 6174.61) km, and
-Scenarios 2–3 on 25 × 25 grids at origin (339.08, 6174.61) km. This shared field is the one that
-produced all three simulated datasets; see `docs/meteorology_inputs.md` for the file inventory and
-the regeneration procedure.
-
 ## Meteorological case
 
-The meteorological background is the 19 October 1978 Copenhagen (GBHG) tracer experiment, the
-standard CALPUFF verification case. The archived CALMET run covers **00:00–23:00** on that day
-(IBHR = 0, IEHR = 23) at a 0.5 km grid spacing with three vertical layers, and the CALPUFF runs use
-a 1200 s meteorological time step. The reported simulations are integrated over 12:00–16:00, which
-falls entirely inside the archived field, so no extrapolation or hour reuse is involved.
-The CTG-derived geophysical inputs and the terrain raster are archived alongside the CALMET inputs.
+All scenarios use the Copenhagen event on 19 October 1978, including the study window 12:00–16:00, at 0.5 km grid spacing. S1 uses 20 × 20 cells. S2 and S3 use 25 × 25 cells. Read [the domain settings and replay instructions](docs/meteorology_inputs.md) before working with the control files.
 
 ---
 

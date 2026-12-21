@@ -1,0 +1,11 @@
+{
+  "gate": {
+    "fit_fraction": 0.5,
+    "target_failure_rate": 0.1,
+    "confidence_z": 1.644854,
+    "minimum_accepted": 100,
+    "learning_rate": 0.03,
+    "iterations": 4000,
+    "l2": 0.01
+  }
+}
